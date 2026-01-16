@@ -1,4 +1,4 @@
-import { CallState, CallSession, SimulatedInput, CallOutcome } from "./types";
+import { CallState, CallSession, CallOutcome } from "./types";
 
 export class CallStateMachine {
   private session: CallSession;
@@ -17,9 +17,9 @@ export class CallStateMachine {
 
   transitionTo(state: CallState): void {
     const validTransitions: Record<CallState, CallState[]> = {
-      INITIATED: ["PLAYING_AGENT_MESSAGE", "COMPLETED"],
-      PLAYING_AGENT_MESSAGE: ["WAITING_FOR_RESPONSE"],
-      WAITING_FOR_RESPONSE: ["COMPLETED"],
+      INITIATED: ["CONNECTED", "COMPLETED"],
+      CONNECTED: ["WAITING_FOR_INPUT", "COMPLETED"],
+      WAITING_FOR_INPUT: ["COMPLETED"],
       COMPLETED: []
     };
 
@@ -33,18 +33,20 @@ export class CallStateMachine {
     this.session.state = state;
   }
 
-  resolveOutcome(input: SimulatedInput): CallOutcome {
-    const outcomeMap: Record<SimulatedInput, CallOutcome> = {
-      "1": "CONFIRMED",
-      "2": "RESCHEDULE_REQUESTED",
-      "0": "HUMAN_HANDOFF",
-      "NO_RESPONSE": "NO_RESPONSE",
-      "VOICEMAIL": "VOICEMAIL"
-    };
+  resolveOutcome(dtmf: string): CallOutcome | null {
+    if (dtmf === "1") {
+      this.session.outcome = "CONFIRMED";
+      return "CONFIRMED";
+    }
+    if (dtmf === "2") {
+      this.session.outcome = "RESCHEDULE_REQUESTED";
+      return "RESCHEDULE_REQUESTED";
+    }
+    return null;
+  }
 
-    const outcome = outcomeMap[input];
-    this.session.outcome = outcome;
-    return outcome;
+  setNoResponse(): void {
+    this.session.outcome = "NO_RESPONSE";
   }
 
   isCompleted(): boolean {

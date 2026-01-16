@@ -1,31 +1,33 @@
-export type CallOutcome = "CONFIRMED" | "RESCHEDULE_REQUESTED" | "NO_RESPONSE" | "HUMAN_HANDOFF" | "VOICEMAIL";
+export type CallOutcome = "CONFIRMED" | "RESCHEDULE_REQUESTED" | "NO_RESPONSE";
 
 export type Appointment = {
   appointmentId: string;
   patientName: string;
+  phoneNumber: string;
   appointmentTime: string;
 };
 
 export type CallRecord = {
+  callId: string;
   appointmentId: string;
+  phoneNumber: string;
   outcome: CallOutcome;
-  timestamp: string;
-  attemptNumber?: number;
+  createdAt: Date;
 };
-
-export type SimulatedInput = "1" | "2" | "0" | "NO_RESPONSE" | "VOICEMAIL";
 
 export type CallState = 
   | "INITIATED"
-  | "PLAYING_AGENT_MESSAGE"
-  | "WAITING_FOR_RESPONSE"
+  | "CONNECTED"
+  | "WAITING_FOR_INPUT"
   | "COMPLETED";
 
 export type CallSession = {
+  callId: string;
   appointmentId: string;
+  phoneNumber: string;
   state: CallState;
   appointment: Appointment;
   outcome?: CallOutcome;
-  attemptNumber?: number;
+  attemptNumber: number;
 };
 
