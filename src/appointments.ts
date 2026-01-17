@@ -8,7 +8,6 @@ export async function getAppointmentById(appointmentId: string): Promise<Appoint
 
 export function getMockAppointments(): Appointment[] {
   const testPhone = process.env.TEST_PHONE_NUMBER;
-  console.log("testPhone", testPhone);
   if (!testPhone) {
     throw new Error("TEST_PHONE_NUMBER environment variable is required. Set it to a valid phone number (E.164 format, e.g., +12345678901)");
   }
